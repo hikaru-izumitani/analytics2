@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEFL Writing: Sentence Builder Pro</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 { text-align: center; color: var(--primary); margin-bottom: 10px; }
+        .instructions { margin-bottom: 25px; color: #64748b; text-align: center; }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .drop-zone {
+            min-height: 100px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #f1f5f9;
+            transition: background 0.3s;
+        }
+
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .word {
+            background: var(--primary);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .word:hover { transform: translateY(-2px); box-shadow: 0 4px 6px rgba(0,0,0,0.15); }
+        .word.used { opacity: 0.2; cursor: default; pointer-events: none; transform: none; }
+
+        .controls { display: flex; gap: 15px; justify-content: center; }
+        button {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-check { background: var(--success); color: white; }
+        .btn-reset { background: #94a3b8; color: white; }
+        .btn-next { background: var(--primary); color: white; }
+        button:hover { opacity: 0.9; }
+
+        #result-container {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+            text-align: left;
+        }
+
+        .result-title { font-weight: 800; margin-bottom: 8px; }
+        .correct-ans { color: var(--success); background: #ecfdf5; border: 1px solid #d1fae5; }
+        .wrong-ans { color: var(--error); background: #fef2f2; border: 1px solid #fee2e2; }
+        
+        .answer-key {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8fafc;
+            border-left: 4px solid var(--primary);
+            font-style: italic;
+            color: #334155;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>TOEFL Sentence Builder</h1>
+    <p class="instructions">Click words to build a grammatically correct academic sentence.</p>
+    
+    <div class="status-bar">
+        <span id="question-count">Question 1 of 5</span>
+    </div>
+    
+    <div id="dropZone" class="drop-zone"></div>
+
+    <div id="wordBank" class="word-bank"></div>
+
+    <div class="controls">
+        <button class="btn-check" onclick="checkAnswer()">Check Answer</button>
+        <button class="btn-reset" onclick="resetBoard()">Reset</button>
+        <button class="btn-next" id="nextBtn" style="display:none;" onclick="nextQuestion()">Next Question</button>
+    </div>
+
+    <div id="result-container">
+        <div id="feedback-text" class="result-title"></div>
+        <div id="answer-display"></div>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            words: ["The", "potential", "benefits", "outweigh", "the", "initial", "costs", "of", "the", "project"],
+            answer: "The potential benefits of the project outweigh the initial costs"
+        },
+        {
+            words: ["While", "the", "argument", "has", "merit,", "it", "ignores", "several", "key", "factors"],
+            answer: "While the argument has merit, it ignores several key factors"
+        },
+        {
+            words: ["Providing", "subsidies", "for", "electric", "vehicles", "can", "reduce", "carbon", "emissions"],
+            answer: "Providing subsidies for electric vehicles can reduce carbon emissions"
+        },
+        {
+            words: ["Recent", "studies", "indicate", "that", "remote", "work", "improves", "employee", "well-being"],
+            answer: "Recent studies indicate that remote work improves employee well-being"
+        },
+        {
+            words: ["Governments", "must", "prioritize", "infrastructure", "to", "ensure", "long-term", "economic", "growth"],
+            answer: "Governments must prioritize infrastructure to ensure long-term economic growth"
+        }
+    ];
+
+    let currentQ = 0;
+    let userSentence = [];
+
+    const dropZone = document.getElementById('dropZone');
+    const wordBank = document.getElementById('wordBank');
+    const resultContainer = document.getElementById('result-container');
+    const feedbackText = document.getElementById('feedback-text');
+    const answerDisplay = document.getElementById('answer-display');
+    const nextBtn = document.getElementById('nextBtn');
+    const qCount = document.getElementById('question-count');
+
+    function initQuiz() {
+        userSentence = [];
+        dropZone.innerHTML = '';
+        wordBank.innerHTML = '';
+        resultContainer.style.display = 'none';
+        nextBtn.style.display = 'none';
+        qCount.textContent = `Question ${currentQ + 1} of ${quizData.length}`;
+
+        // Create word bank with shuffled words
+        const shuffled = [...quizData[currentQ].words].sort(() => Math.random() - 0.5);
+
+        shuffled.forEach((word, index) => {
+            const div = document.createElement('div');
+            div.className = 'word';
+            div.textContent = word;
+            div.id = `word-${index}`;
+            div.onclick = () => selectWord(div, word);
+            wordBank.appendChild(div);
+        });
+    }
+
+    function selectWord(el, word) {
+        if (!el.classList.contains('used')) {
+            el.classList.add('used');
+            
+            const dropWord = document.createElement('div');
+            dropWord.className = 'word';
+            dropWord.textContent = word;
+            dropWord.onclick = () => deselectWord(el, dropWord, word);
+            
+            dropZone.appendChild(dropWord);
+            userSentence.push(word);
+        }
+    }
+
+    function deselectWord(originalEl, dropWordEl, word) {
+        originalEl.classList.remove('used');
+        dropWordEl.remove();
+        // Remove only the first instance of the word found to handle duplicates
+        const index = userSentence.indexOf(word);
+        if (index > -1) {
+            userSentence.splice(index, 1);
+        }
+    }
+
+    function checkAnswer() {
+        const userStr = userSentence.join(' ').toLowerCase().replace(/[.,]/g, "");
+        const correctStr = quizData[currentQ].answer.toLowerCase().replace(/[.,]/g, "");
+        
+        resultContainer.style.display = 'block';
+        nextBtn.style.display = 'inline-block';
+
+        if (userStr === correctStr) {
+            resultContainer.className = 'correct-ans';
+            feedbackText.textContent = "CORRECT!";
+            answerDisplay.innerHTML = `Great job! Your sentence matches the model.`;
+        } else {
+            resultContainer.className = 'wrong-ans';
+            feedbackText.textContent = "INCORRECT";
+            answerDisplay.innerHTML = `
+                <div><strong>Your Version:</strong> ${userSentence.join(' ') || "(empty)"}</div>
+                <div style="margin-top:10px;"><strong>Correct Model Answer:</strong></div>
+                <div class="answer-key">${quizData[currentQ].answer}</div>
+            `;
+        }
+    }
+
+    function resetBoard() {
+        initQuiz();
+    }
+
+    function nextQuestion() {
+        currentQ = (currentQ + 1) % quizData.length;
+        initQuiz();
+    }
+
+    initQuiz();
+</script>
+
+</body>
+</html>

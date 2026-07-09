@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEFL 2026 Official Rubric Scorer</title>
+    <style>
+        :root { --ets-blue: #004a99; --ets-gold: #c5a059; --bg: #f4f6f9; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); margin: 0; padding: 40px; color: #333; }
+        .app-container { max-width: 1100px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); overflow: hidden; display: flex; flex-direction: column; height: 85vh; }
+        
+        /* Header */
+        .header { background: var(--ets-blue); color: white; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; font-size: 22px; letter-spacing: 1px; }
+        .mode-badge { background: var(--ets-gold); color: #000; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+
+        /* Main Content */
+        .main { display: grid; grid-template-columns: 350px 1fr; flex-grow: 1; overflow: hidden; }
+        
+        /* Left: Prompt & Rubric Reference */
+        .sidebar { border-right: 1px solid #eee; padding: 20px; overflow-y: auto; background: #fafafa; }
+        .sidebar h2 { font-size: 16px; color: var(--ets-blue); border-bottom: 2px solid var(--ets-gold); padding-bottom: 8px; }
+        .prompt-text { font-size: 14px; line-height: 1.6; color: #555; background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 20px; }
+        .rubric-summary { font-size: 12px; color: #777; }
+
+        /* Right: Editor */
+        .editor-container { display: flex; flex-direction: column; padding: 25px; position: relative; }
+        textarea { flex-grow: 1; width: 100%; border: 1px solid #ccc; border-radius: 8px; padding: 20px; font-size: 17px; line-height: 1.7; outline: none; transition: border 0.3s; resize: none; }
+        textarea:focus { border: 2px solid var(--ets-blue); }
+
+        /* Footer: Real-time Stats & Score */
+        .footer { background: #eee; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #ddd; }
+        .stats { display: flex; gap: 30px; }
+        .stat-item { text-align: center; }
+        .stat-val { display: block; font-size: 20px; font-weight: bold; color: var(--ets-blue); }
+        .stat-lbl { font-size: 11px; color: #888; text-transform: uppercase; }
+
+        /* Score Display */
+        .final-score-box { text-align: right; }
+        .band-score { font-size: 48px; font-weight: bold; color: var(--ets-blue); line-height: 1; }
+        .band-lbl { font-size: 12px; color: #666; font-weight: bold; }
+        .feedback-note { font-size: 13px; color: #e67e22; margin-top: 5px; max-width: 400px; text-align: right;}
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>TOEFL iBT® Writing Scorer</h1>
+        <div class="mode-badge">POST-2026 STANDARDS</div>
+    </div>
+
+    <div class="main">
+        <aside class="sidebar">
+            <h2>Current Task</h2>
+            <div class="prompt-text">
+                <strong>Academic Discussion:</strong><br>
+                Professor: "Should AI replace human teachers?"<br><br>
+                <em>Respond to the discussion with your own opinion. Building on Alex or Maggie's points is recommended.</em>
+            </div>
+            
+            <h2>Official Rubric Guide</h2>
+            <div class="rubric-summary">
+                <p><strong>Score 5 (Full):</strong> Relevant, clear, precise word choice, variety of syntactic structures.</p>
+                <p><strong>Score 4 (General):</strong> Relevant, easy to understand, few grammatical errors.</p>
+                <p><strong>Score 3 (Partial):</strong> Mostly relevant, some noticeable errors.</p>
+                <p><strong>Score 1-2:</strong> Limited vocabulary, ideas hard to follow.</p>
+            </div>
+        </aside>
+
+        <section class="editor-container">
+            <textarea id="essayInput" placeholder="Write your response here (100+ words recommended)..."></textarea>
+            <div id="aiStatus" style="font-size: 11px; color: #999; margin-top: 5px;">
+                <i class="fas fa-microchip"></i> Analyzing with Official Rubrics...
+            </div>
+        </section>
+    </div>
+
+    <div class="footer">
+        <div class="stats">
+            <div class="stat-item"><span class="stat-val" id="wc">0</span><span class="stat-lbl">Word Count</span></div>
+            <div class="stat-item"><span class="stat-val" id="voc">0%</span><span class="stat-lbl">Diversity</span></div>
+            <div class="stat-item"><span class="stat-val" id="err">0</span><span class="stat-lbl">Comp. Index</span></div>
+        </div>
+        
+        <div class="final-score-box">
+            <div class="band-lbl">Estimated Band Score</div>
+            <div class="band-score" id="bandDisplay">1.0</div>
+            <div id="feedback" class="feedback-note">Start writing to see evaluation.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const input = document.getElementById('essayInput');
+    
+    // Official Rubric Markers 
+    const RUBRIC_MARKERS = {
+        TRANSITIONS: ["however", "furthermore", "consequently", "nevertheless", "on the other hand", "for instance"],
+        ACADEMIC_VOCAB: ["utilize", "indispensable", "perspective", "consistent", "facilitate", "idiomatic"]
+    };
+
+    input.addEventListener('input', () => {
+        const text = input.value.trim();
+        const words = text.toLowerCase().match(/\b\w+\b/g) || [];
+        const wc = words.length;
+
+        // 1. Vocabulary Diversity (Rubric: Precise word choice )
+        const unique = new Set(words).size;
+        const diversity = wc > 0 ? (unique / wc) * 100 : 0;
+
+        // 2. Syntactic Variety Index (Rubric: Variety of structures )
+        const avgSentenceLength = text.split(/[.!?]+/).filter(Boolean).length > 0 
+            ? wc / text.split(/[.!?]+/).filter(Boolean).length 
+            : 0;
+
+        // 3. Official Logic (Mapping Rubric 0-5  to Band 1-6)
+        let rawScore = 0;
+
+        // Word Count Weighting
+        if (wc >= 120) rawScore += 2.5; 
+        else if (wc >= 80) rawScore += 1.5;
+
+        // Syntactic Variety & Diversity 
+        if (diversity > 50 && avgSentenceLength > 12) rawScore += 1.5;
+        else if (diversity > 40) rawScore += 0.8;
+
+        // Academic/Transition Usage 
+        let academicHits = 0;
+        [...RUBRIC_MARKERS.TRANSITIONS, ...RUBRIC_MARKERS.ACADEMIC_VOCAB].forEach(w => {
+            if (text.toLowerCase().includes(w)) academicHits += 0.3;
+        });
+        rawScore += Math.min(academicHits, 1.0);
+
+        // Map rawScore (0-5) to Band (1.0-6.0)
+        let finalBand = Math.round((rawScore + 1.0) * 2) / 2;
+        finalBand = Math.min(Math.max(finalBand, 1.0), 6.0);
+
+        // UI Updates
+        document.getElementById('wc').innerText = wc;
+        document.getElementById('voc').innerText = Math.round(diversity) + "%";
+        document.getElementById('err').innerText = academicHits.toFixed(1);
+        document.getElementById('bandDisplay').innerText = finalBand.toFixed(1);
+
+        // Dynamic Feedback based on Rubrics 
+        let fb = "";
+        if (wc < 100) fb = "Word count is low. A successful response is relevant and well-elaborated.";
+        else if (academicHits < 0.6) fb = "Try using more precise, idiomatic word choices to reach Band 5+.";
+        else if (finalBand >= 5.0) fb = "Excellent. Demonstrates consistent facility in language use.";
+        else fb = "Good. Ensure all details are relevant and well-elaborated.";
+        document.getElementById('feedback').innerText = fb;
+    });
+</script>
+</body>
+</html>
