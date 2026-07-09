@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>信頼ナビ</title>
+<style>
+  body {
+    font-family: sans-serif;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 700px;
+    margin: auto;
+  }
+
+  h1 {
+    text-align: center;
+  }
+
+  .box {
+    background: white;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+  }
+
+  textarea, input {
+    width: 100%;
+    margin-top: 5px;
+    padding: 8px;
+  }
+
+  button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    cursor: pointer;
+  }
+
+  .tips {
+    margin-top: 10px;
+  }
+
+  .tip {
+    background: #eef;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 6px;
+  }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>信頼ナビ</h1>
+
+  <!-- 入力 -->
+  <div class="box">
+    <h3>状況入力</h3>
+
+    <label>関係性</label>
+    <input id="relation" placeholder="例：ビジネスパートナー">
+
+    <label>最近の出来事</label>
+    <textarea id="event" rows="3"></textarea>
+
+    <label>自分の感覚</label>
+    <input id="feeling" placeholder="例：違和感 / 安心 / 不明">
+
+    <button onclick="analyze()">分析する</button>
+  </div>
+
+  <!-- 出力 -->
+  <div class="box">
+    <h3>分析結果</h3>
+    <div id="result">まだ分析されていません</div>
+
+    <h3>行動Tips</h3>
+    <div class="tips" id="tips"></div>
+  </div>
+
+</div>
+
+<script>
+function analyze() {
+  const relation = document.getElementById("relation").value;
+  const event = document.getElementById("event").value;
+  const feeling = document.getElementById("feeling").value;
+
+  let resultText = "";
+  let tips = [];
+
+  // 超シンプルルールベース
+  if (feeling.includes("違和感")) {
+    resultText = "現状：信頼に小さな不確実性あり";
+
+    tips = [
+      "期待値を明確に言語化する",
+      "相手の行動の一貫性を観察する",
+      "次の約束を具体化する"
+    ];
+  } else if (feeling.includes("安心")) {
+    resultText = "現状：安定した信頼関係";
+
+    tips = [
+      "継続的な小さな合意を積み上げる",
+      "コミュニケーション頻度を維持する",
+      "過剰な疑いを避ける"
+    ];
+  } else {
+    resultText = "現状：判断材料が不足";
+
+    tips = [
+      "小さな依頼をして反応を見る",
+      "レスポンス速度を確認する",
+      "一度だけ明確な質問をする"
+    ];
+  }
+
+  document.getElementById("result").innerText = resultText;
+
+  document.getElementById("tips").innerHTML =
+    tips.map(t => `<div class="tip">・${t}</div>`).join("");
+}
+</script>
+
+</body>
+</html>

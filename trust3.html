@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>信頼シンク（両側分析）</title>
+
+<style>
+  body {
+    font-family: sans-serif;
+    background: #f3f4f6;
+    margin: 0;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: auto;
+  }
+
+  h1 {
+    text-align: center;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+
+  .box {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+  }
+
+  textarea {
+    width: 100%;
+    height: 80px;
+    margin-top: 5px;
+  }
+
+  button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    background: #111;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .result {
+    margin-top: 20px;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+  }
+
+  .tip {
+    background: #eef2ff;
+    padding: 10px;
+    margin-top: 8px;
+    border-radius: 8px;
+  }
+
+  .tag {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+  }
+
+  .highlight {
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>信頼シンク（両側分析）</h1>
+
+  <div class="grid">
+
+    <div class="box">
+      <h3>自分（A）の認識</h3>
+      <textarea id="aInput" placeholder="例：返信が遅くて不安を感じた"></textarea>
+    </div>
+
+    <div class="box">
+      <h3>相手（B）の認識</h3>
+      <textarea id="bInput" placeholder="例：忙しくて後で返そうと思っていた"></textarea>
+    </div>
+
+  </div>
+
+  <button onclick="analyze()">信頼ギャップを分析</button>
+
+  <div class="result" id="result">
+    ここに分析が表示される
+  </div>
+
+</div>
+
+<script>
+function analyze() {
+  const a = document.getElementById("aInput").value;
+  const b = document.getElementById("bInput").value;
+
+  let gap = 0;
+
+  // 超簡易ギャップ判定（本来はAIに置き換え）
+  if (a.includes("不安") && b.includes("忙")) gap = 2;
+  else if (a.includes("遅") && b.includes("忙")) gap = 2;
+  else if (a.length === 0 || b.length === 0) gap = 1;
+  else gap = 1;
+
+  let title = "";
+  let tips = [];
+
+  if (gap === 2) {
+    title = "⚠️ 信頼ギャップ：中〜高（解釈のズレあり）";
+
+    tips = [
+      {
+        text: "期待値の明示（返信時間・優先度を言語化）",
+        tag: "語用論 / ポライトネス理論"
+      },
+      {
+        text: "事実と解釈を分離して確認する",
+        tag: "CBT / 認知の歪み修正"
+      },
+      {
+        text: "相手の制約条件（忙しさなど）を再推定する",
+        tag: "情報理論 / 不確実性低減"
+      }
+    ];
+
+  } else {
+    title = "🟢 信頼ギャップ：低（安定または軽微なズレ）";
+
+    tips = [
+      {
+        text: "小さな合意を積み重ねる",
+        tag: "行動科学 / 信頼形成"
+      },
+      {
+        text: "定期的なコミュニケーションを維持",
+        tag: "習慣化 / 強化学習的安定"
+      },
+      {
+        text: "過剰解釈を避ける",
+        tag: "認知科学 / 予測誤差調整"
+      }
+    ];
+  }
+
+  document.getElementById("result").innerHTML = `
+    <div class="highlight">${title}</div>
+    ${tips.map(t => `
+      <div class="tip">
+        <div>${t.text}</div>
+        <div class="tag">${t.tag}</div>
+      </div>
+    `).join("")}
+  `;
+}
+</script>
+
+</body>
+</html>

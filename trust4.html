@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>信頼構造ナビ</title>
+
+<style>
+body {
+  font-family: sans-serif;
+  background: #f4f4f6;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+}
+
+h1 {
+  text-align: center;
+}
+
+.mode {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button.active {
+  background: #111;
+  color: white;
+}
+
+.box {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+textarea {
+  width: 100%;
+  height: 80px;
+}
+
+.tip {
+  background: #eef2ff;
+  padding: 10px;
+  margin-top: 8px;
+  border-radius: 8px;
+}
+
+.tag {
+  font-size: 12px;
+  color: #555;
+  margin-top: 5px;
+}
+
+.mode-label {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>信頼構造ナビ</h1>
+
+<div class="mode">
+  <button id="soloBtn" class="active" onclick="setMode('solo')">ソロモード</button>
+  <button id="dualBtn" onclick="setMode('dual')">両側モード</button>
+</div>
+
+<div class="box">
+  <div class="mode-label" id="modeLabel">ソロモード（CBT中心）</div>
+
+  <textarea id="input" placeholder="状況を入力してください"></textarea>
+
+  <button onclick="analyze()">分析する</button>
+</div>
+
+<div class="box">
+  <div id="result">ここに分析が出ます</div>
+</div>
+
+</div>
+
+<script>
+
+let mode = "solo";
+
+function setMode(m) {
+  mode = m;
+
+  document.getElementById("soloBtn").classList.remove("active");
+  document.getElementById("dualBtn").classList.remove("active");
+
+  if (mode === "solo") {
+    document.getElementById("soloBtn").classList.add("active");
+    document.getElementById("modeLabel").innerText = "ソロモード（CBT中心）";
+  } else {
+    document.getElementById("dualBtn").classList.add("active");
+    document.getElementById("modeLabel").innerText = "両側モード（社会心理＋言語＋意思決定）";
+  }
+}
+
+function analyze() {
+  const text = document.getElementById("input").value;
+
+  let tips = [];
+
+  if (mode === "solo") {
+
+    tips = [
+      {
+        text: "事実と解釈を分離する（本当に起きたことは何か）",
+        tag: "CBT / Cognitive Distortion Correction"
+      },
+      {
+        text: "相手の行動に別解釈を与える",
+        tag: "CBT / Cognitive Reframing"
+      },
+      {
+        text: "感情ではなく行動ベースで判断する",
+        tag: "Metacognition / Self Regulation"
+      }
+    ];
+
+  } else {
+
+    tips = [
+      {
+        text: "相手の意図と制約条件を推定する",
+        tag: "Social Psychology / Attribution Theory"
+      },
+      {
+        text: "言語の含意と期待値のズレを確認する",
+        tag: "Pragmatics / Politeness Theory"
+      },
+      {
+        text: "相互の期待構造を明確化する",
+        tag: "Decision Theory / Trust Dynamics"
+      }
+    ];
+  }
+
+  document.getElementById("result").innerHTML =
+    tips.map(t => `
+      <div class="tip">
+        <div>${t.text}</div>
+        <div class="tag">${t.tag}</div>
+      </div>
+    `).join("");
+}
+
+</script>
+
+</body>
+</html>

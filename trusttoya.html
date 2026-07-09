@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>信頼構造ナビ v2</title>
+
+<style>
+body {
+  font-family: sans-serif;
+  background: #f5f5f7;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+}
+
+h1 {
+  text-align: center;
+}
+
+.mode {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button.active {
+  background: #111;
+  color: white;
+}
+
+.box {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+textarea {
+  width: 100%;
+  height: 80px;
+}
+
+.tip {
+  background: #eef2ff;
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.tip:hover {
+  transform: scale(1.01);
+}
+
+.tag {
+  font-size: 12px;
+  color: #666;
+  margin-top: 5px;
+}
+
+.mode-label {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.sub {
+  font-size: 12px;
+  color: #888;
+  margin-top: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>信頼構造ナビ v2</h1>
+
+<div class="mode">
+  <button id="soloBtn" class="active" onclick="setMode('solo')">ソロモード</button>
+  <button id="dualBtn" onclick="setMode('dual')">視点拡張モード</button>
+</div>
+
+<div class="box">
+  <div class="mode-label" id="modeLabel">
+    ソロモード（内省・CBTベース）
+  </div>
+
+  <textarea id="input" placeholder="状況を入力してください"></textarea>
+
+  <button onclick="analyze()">分析する</button>
+</div>
+
+<div class="box">
+  <div id="result">ここに分析が表示されます</div>
+</div>
+
+</div>
+
+<script>
+
+let mode = "solo";
+
+function setMode(m) {
+  mode = m;
+
+  document.getElementById("soloBtn").classList.remove("active");
+  document.getElementById("dualBtn").classList.remove("active");
+
+  if (mode === "solo") {
+    document.getElementById("soloBtn").classList.add("active");
+    document.getElementById("modeLabel").innerText =
+      "ソロモード（内省：認知の再構成）";
+  } else {
+    document.getElementById("dualBtn").classList.add("active");
+    document.getElementById("modeLabel").innerText =
+      "視点拡張モード（解釈は固定しない）";
+  }
+}
+
+function analyze() {
+  const text = document.getElementById("input").value;
+
+  let tips = [];
+
+  if (mode === "solo") {
+
+    // CBT → 問いに変換
+    tips = [
+      {
+        text: "それは“事実”と“解釈”に分けられるだろうか？",
+        tag: "CBT / Cognitive Distortion"
+      },
+      {
+        text: "他に説明できる可能性は本当にないだろうか？",
+        tag: "Cognitive Reframing"
+      },
+      {
+        text: "この出来事は別の視点からどう見えるだろうか？",
+        tag: "Metacognition"
+      }
+    ];
+
+  } else {
+
+    // 両側モード（押し付けない）
+    tips = [
+      {
+        text: "相手にはどんな制約や状況があった可能性があるだろうか？",
+        tag: "Social Psychology / Attribution"
+      },
+      {
+        text: "このやり取りで前提になっている“期待”は一致しているだろうか？",
+        tag: "Pragmatics / Communication"
+      },
+      {
+        text: "これは“解釈の違い”なのか、それとも“事実の違い”なのか？",
+        tag: "Decision Theory / Trust"
+      }
+    ];
+  }
+
+  document.getElementById("result").innerHTML =
+    tips.map((t, i) => `
+      <div class="tip" onclick="expand(${i})">
+        <div>${t.text}</div>
+        <div class="tag">${t.tag}</div>
+        <div class="sub">クリックするとさらに深い問いへ</div>
+      </div>
+    `).join("");
+
+  window.currentTips = tips;
+}
+
+// クリックでさらに問いを深める（簡易）
+function expand(i) {
+  const t = window.currentTips[i];
+
+  const deeper = [
+    "もしそれが誤解だったとしたら何が起きている？",
+    "その前提はどこから来ている？",
+    "それを信じることで何を守っている？"
+  ];
+
+  alert(deeper[Math.floor(Math.random() * deeper.length)]);
+}
+
+</script>
+
+</body>
+</html>

@@ -12,3 +12,7 @@ print(b)
 print(c)
 random.shuffle(c)
 print(c)
+
+
+print(math.cos(math.pi/4.0))
+print(math.sin(math.pi/4.0))

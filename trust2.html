@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>信頼ナビ</title>
+
+<style>
+  body {
+    font-family: sans-serif;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 750px;
+    margin: auto;
+  }
+
+  h1 {
+    text-align: center;
+  }
+
+  .box {
+    background: white;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+  }
+
+  input, textarea {
+    width: 100%;
+    margin-top: 5px;
+    padding: 8px;
+    box-sizing: border-box;
+  }
+
+  button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    cursor: pointer;
+    border: none;
+    background: #333;
+    color: white;
+    border-radius: 6px;
+  }
+
+  .result {
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+
+  .tip {
+    background: #eef3ff;
+    padding: 10px;
+    border-radius: 8px;
+    margin: 8px 0;
+  }
+
+  .tag {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+  }
+
+  .section-title {
+    margin-top: 15px;
+    font-size: 14px;
+    color: #444;
+  }
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>信頼ナビ</h1>
+
+  <!-- 入力 -->
+  <div class="box">
+    <h3>状況入力</h3>
+
+    <label>関係性</label>
+    <input id="relation" placeholder="例：ビジネスパートナー">
+
+    <label>最近の出来事</label>
+    <textarea id="event" rows="3"></textarea>
+
+    <label>自分の感覚</label>
+    <input id="feeling" placeholder="例：違和感 / 安心 / 不明">
+
+    <button onclick="analyze()">分析する</button>
+  </div>
+
+  <!-- 出力 -->
+  <div class="box">
+
+    <h3>分析結果</h3>
+    <div id="result" class="result">まだ分析されていません</div>
+
+    <div class="section-title">行動Tips</div>
+    <div id="tips"></div>
+
+  </div>
+
+</div>
+
+<script>
+function analyze() {
+  const feeling = document.getElementById("feeling").value;
+
+  let resultText = "";
+  let tips = [];
+
+  if (feeling.includes("違和感")) {
+
+    resultText = "現状：信頼に軽微な不安定性あり";
+
+    tips = [
+      {
+        text: "期待値を明確に言語化する",
+        tag: "心理学ベース / CBT（認知の再評価）"
+      },
+      {
+        text: "次回の行動タイミングを具体化する",
+        tag: "ストア派 / コントロール可能性の分離"
+      },
+      {
+        text: "相手の行動の一貫性を観察する",
+        tag: "情報理論 / 不確実性の低下"
+      }
+    ];
+
+  } else if (feeling.includes("安心")) {
+
+    resultText = "現状：安定した信頼関係";
+
+    tips = [
+      {
+        text: "小さな合意を継続的に積み上げる",
+        tag: "社会心理学 / 関係維持理論"
+      },
+      {
+        text: "コミュニケーション頻度を維持する",
+        tag: "行動科学 / 習慣強化"
+      },
+      {
+        text: "過剰な疑いを避ける",
+        tag: "認知科学 / 予測誤差の抑制"
+      }
+    ];
+
+  } else {
+
+    resultText = "現状：判断材料が不足";
+
+    tips = [
+      {
+        text: "小さな依頼をして反応を見る",
+        tag: "行動経済学 / シグナリング"
+      },
+      {
+        text: "レスポンス速度を確認する",
+        tag: "情報理論 / 情報量の観測"
+      },
+      {
+        text: "明確な質問を一度だけ投げる",
+        tag: "語用論 / グライスの格率"
+      }
+    ];
+  }
+
+  document.getElementById("result").innerText = resultText;
+
+  document.getElementById("tips").innerHTML =
+    tips.map(t =>
+      `<div class="tip">
+        <div>${t.text}</div>
+        <div class="tag">${t.tag}</div>
+      </div>`
+    ).join("");
+}
+</script>
+
+</body>
+</html>
